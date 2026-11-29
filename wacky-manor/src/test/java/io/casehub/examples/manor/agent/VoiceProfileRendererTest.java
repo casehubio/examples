@@ -28,7 +28,7 @@ class VoiceProfileRendererTest {
                 .briefing("A glamorous Southern belle.")
                 .voice(voice)
                 .build();
-        var renderer = new CognitiveSystemPromptRenderer(CognitionConfig.all());
+        var renderer = new CognitiveSystemPromptRenderer(CognitionConfig.all(), io.casehub.neocortex.cognition.character.CharacterSource.BRIEFED);
         var result = renderer.render(desc, AgentPromptContext.forFormat(
                 SystemPromptRenderer.RenderFormat.MARKDOWN));
         assertThat(result.content()).contains("## Voice");
@@ -59,7 +59,7 @@ class VoiceProfileRendererTest {
                 .briefing("Secret nemesis.")
                 .voice(voice)
                 .build();
-        var renderer = new CognitiveSystemPromptRenderer(CognitionConfig.all());
+        var renderer = new CognitiveSystemPromptRenderer(CognitionConfig.all(), io.casehub.neocortex.cognition.character.CharacterSource.BRIEFED);
         var result = renderer.render(desc, AgentPromptContext.forFormat(
                 SystemPromptRenderer.RenderFormat.MARKDOWN));
         assertThat(result.content()).contains("Voice: sneekly");
@@ -74,7 +74,7 @@ class VoiceProfileRendererTest {
                 .agentId("test").name("Agent").slot("s").tenancyId("t")
                 .briefing("You are a helpful assistant.")
                 .build();
-        var renderer = new CognitiveSystemPromptRenderer(CognitionConfig.all());
+        var renderer = new CognitiveSystemPromptRenderer(CognitionConfig.all(), io.casehub.neocortex.cognition.character.CharacterSource.BRIEFED);
         var result = renderer.render(desc, AgentPromptContext.forFormat(
                 SystemPromptRenderer.RenderFormat.MARKDOWN));
         assertThat(result.content()).contains("helpful assistant");
@@ -93,7 +93,7 @@ class VoiceProfileRendererTest {
                 .voice(voice)
                 .constraints(List.of(hard, soft))
                 .build();
-        var renderer = new CognitiveSystemPromptRenderer(CognitionConfig.all());
+        var renderer = new CognitiveSystemPromptRenderer(CognitionConfig.all(), io.casehub.neocortex.cognition.character.CharacterSource.BRIEFED);
         var result = renderer.render(desc, AgentPromptContext.forFormat(
                 SystemPromptRenderer.RenderFormat.MARKDOWN));
         assertThat(result.content()).contains("Never break cover");

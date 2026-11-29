@@ -30,12 +30,12 @@ import io.casehub.neocortex.cognition.prompt.MoodPromptSection;
 import io.casehub.neocortex.cognition.prompt.NarrativePromptSection;
 import io.casehub.neocortex.cognition.prompt.StrategyPromptSection;
 import io.casehub.neocortex.cognition.prompt.UserModelPromptSection;
-import io.casehub.agency.social.memory.ArousalScorer;
-import io.casehub.agency.social.memory.CompositeConfidenceScorer;
-import io.casehub.agency.social.memory.MemoryHygieneOrchestrator;
-import io.casehub.agency.social.memory.RetentionConfig;
-import io.casehub.agency.social.memory.SurpriseScorer;
-import io.casehub.agency.social.memory.WeightedScorer;
+import io.casehub.neocortex.cognition.memory.ArousalScorer;
+import io.casehub.neocortex.cognition.memory.CompositeConfidenceScorer;
+import io.casehub.neocortex.cognition.memory.MemoryHygieneOrchestratorImpl;
+import io.casehub.neocortex.cognition.memory.RetentionConfig;
+import io.casehub.neocortex.cognition.memory.SurpriseScorer;
+import io.casehub.neocortex.cognition.memory.WeightedScorer;
 import io.casehub.neocortex.memory.cbr.ScopeDecay;
 import io.casehub.neocortex.memory.cbr.TemporalDecay;
 import io.casehub.neocortex.memory.cbr.inmem.InMemoryCbrRecordStore;
@@ -61,7 +61,7 @@ public class CognitiveActivationTest {
         var mood = new MoodOrchestrator(MoodConfig.defaults());
         var cbrStore = new InMemoryCbrRecordStore();
         var narrativeOrch = new NarrativeOrchestrator(new io.casehub.neocortex.cognition.narrative.NarrativeMemory(cbrStore, io.casehub.neocortex.cognition.narrative.NarrativeConfig.defaults()));
-        var memoryHygiene = new MemoryHygieneOrchestrator(
+        var memoryHygiene = new MemoryHygieneOrchestratorImpl(
                 cbrStore,
                 new CompositeConfidenceScorer(List.of(
                         new WeightedScorer(new ArousalScorer(), 0.5),
@@ -70,8 +70,7 @@ public class CognitiveActivationTest {
                 new ScopeDecay.Step(1.0), null,
                 StrategyLearningConfig.defaults().memoryDomain(),
                 List.of(StrategyLearningConfig.defaults().engagementCaseType()),
-                RetentionConfig.DEFAULT, 10, 0.7, event -> {});
-        var memoryHygieneAdapter = new io.casehub.agency.social.cognition.MemoryHygieneSpiAdapter(memoryHygiene);
+                () -> RetentionConfig.DEFAULT, 10, 0.7, event -> {});
 
         io.casehub.neocortex.memory.reflection.ReflectionOrchestrator noOpReflection =
                 (agentId, tenantId, since, maxEntries) -> List.of();
@@ -98,8 +97,12 @@ public class CognitiveActivationTest {
                 GoalProposalConfig.defaults(), GoalEscalationConfig.defaults(),
                 java.time.Clock.systemUTC());
 
-        var core = new CognitionCore(mood, drives, userModel, mentalModel, strategy,
-                narrativeOrch, goals, memoryHygieneAdapter, innerLife, config, null, null, null, null, null, null, null, sessionPipeline);
+        var core = io.casehub.neocortex.cognition.core.CognitivePipelineBuilder.create(mood, drives)
+                .characterSource(io.casehub.neocortex.cognition.character.CharacterSource.BRIEFED)
+                .userModel(userModel).mentalModel(mentalModel).strategy(strategy)
+                .narrative(narrativeOrch).goals(goals).memoryHygiene(memoryHygiene)
+                .innerLife(innerLife).config(config).sessionPipeline(sessionPipeline)
+                .build();
         return core;
     }
 

@@ -21,7 +21,7 @@ class PromptInspectionTest {
                                .filter(d -> "peter-perfect".equals(d.agentId()))
                                .findFirst().orElseThrow();
 
-        var renderer = new CognitiveSystemPromptRenderer(CognitionConfig.all());
+        var renderer = new CognitiveSystemPromptRenderer(CognitionConfig.all(), io.casehub.neocortex.cognition.character.CharacterSource.BRIEFED);
         var result = renderer.render(peter, AgentPromptContext.forFormat(RenderFormat.MARKDOWN));
 
         System.out.println("═══════════════════════════════════════════════════════");
@@ -73,7 +73,7 @@ class PromptInspectionTest {
                             .filter(d -> "hooded-claw".equals(d.agentId()))
                             .findFirst().orElseThrow();
 
-        var renderer = new CognitiveSystemPromptRenderer(CognitionConfig.all());
+        var renderer = new CognitiveSystemPromptRenderer(CognitionConfig.all(), io.casehub.neocortex.cognition.character.CharacterSource.BRIEFED);
         var result = renderer.render(hc, AgentPromptContext.forFormat(RenderFormat.MARKDOWN));
 
         System.out.println("═══════════════════════════════════════════════════════");

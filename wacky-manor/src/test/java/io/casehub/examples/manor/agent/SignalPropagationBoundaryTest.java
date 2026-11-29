@@ -232,10 +232,13 @@ class SignalPropagationBoundaryTest {
                 java.time.Clock.systemUTC());
         seeder.seedGoals(AGENT, config, goalOrchestrator, TENANT);
 
-        var cognitionCore = new io.casehub.neocortex.cognition.core.CognitionCore(
-                null, null, null, null, null, null, goalOrchestrator, null, null,
-                io.casehub.neocortex.cognition.core.CognitionConfig.none().with("goals", true),
-                store, new ManorNeedTierMappingProvider(), null, null, null, null, null, null);
+        var cognitionCore = io.casehub.neocortex.cognition.core.CognitivePipelineBuilder.create(null, null)
+                .characterSource(io.casehub.neocortex.cognition.character.CharacterSource.BRIEFED)
+                .goals(goalOrchestrator)
+                .config(io.casehub.neocortex.cognition.core.CognitionConfig.none().with("goals", true))
+                .mindMapStore(store)
+                .needTierMappingProvider(new ManorNeedTierMappingProvider())
+                .build();
 
         var cognition = new CharacterCognition(
                 AGENT, null, null, config, List.of(),

@@ -298,12 +298,14 @@ class CharacterCognitionTest {
 
         var seedResult = seeder.seed(agent, allConfigs.get(agent), tenant);
 
-        var cognitionCore = new io.casehub.neocortex.cognition.core.CognitionCore(
-                null, null, null, null, null, null, null, null, null,
-                io.casehub.neocortex.cognition.core.CognitionConfig.none()
+        var cognitionCore = io.casehub.neocortex.cognition.core.CognitivePipelineBuilder.create(null, null)
+                .characterSource(io.casehub.neocortex.cognition.character.CharacterSource.BRIEFED)
+                .config(io.casehub.neocortex.cognition.core.CognitionConfig.none()
                                                                 .with("characterDrives", true)
-                                                                .with("needsPyramid", true),
-                store, new ManorNeedTierMappingProvider(), null, null, null, null, null, null);
+                                                                .with("needsPyramid", true))
+                .mindMapStore(store)
+                .needTierMappingProvider(new ManorNeedTierMappingProvider())
+                .build();
 
         var cognition = new CharacterCognition(
                 agent, null, null, allConfigs.get(agent), List.of(),
@@ -353,13 +355,16 @@ class CharacterCognitionTest {
                 java.time.Clock.systemUTC());
         seeder.seedGoals(agent, allConfigs.get(agent), goalOrchestrator, tenant);
 
-        var cognitionCore = new io.casehub.neocortex.cognition.core.CognitionCore(
-                null, null, null, null, null, null, goalOrchestrator, null, null,
-                io.casehub.neocortex.cognition.core.CognitionConfig.none()
+        var cognitionCore = io.casehub.neocortex.cognition.core.CognitivePipelineBuilder.create(null, null)
+                .characterSource(io.casehub.neocortex.cognition.character.CharacterSource.BRIEFED)
+                .goals(goalOrchestrator)
+                .config(io.casehub.neocortex.cognition.core.CognitionConfig.none()
                                                                 .with("goals", true)
                                                                 .with("characterDrives", true)
-                                                                .with("needsPyramid", true),
-                store, new ManorNeedTierMappingProvider(), null, null, null, null, null, null);
+                                                                .with("needsPyramid", true))
+                .mindMapStore(store)
+                .needTierMappingProvider(new ManorNeedTierMappingProvider())
+                .build();
 
         var cognition = new CharacterCognition(
                 agent, null, null, allConfigs.get(agent), List.of(),
@@ -394,12 +399,14 @@ class CharacterCognitionTest {
 
         var seedResult = seeder.seed(agent, allConfigs.get(agent), tenant);
 
-        var cognitionCore = new io.casehub.neocortex.cognition.core.CognitionCore(
-                null, null, null, null, null, null, null, null, null,
-                io.casehub.neocortex.cognition.core.CognitionConfig.none()
+        var cognitionCore = io.casehub.neocortex.cognition.core.CognitivePipelineBuilder.create(null, null)
+                .characterSource(io.casehub.neocortex.cognition.character.CharacterSource.BRIEFED)
+                .config(io.casehub.neocortex.cognition.core.CognitionConfig.none()
                                                                 .with("characterDrives", true)
-                                                                .with("needsPyramid", true),
-                store, new ManorNeedTierMappingProvider(), null, null, null, null, null, null);
+                                                                .with("needsPyramid", true))
+                .mindMapStore(store)
+                .needTierMappingProvider(new ManorNeedTierMappingProvider())
+                .build();
 
         var cognition = new CharacterCognition(
                 agent, null, null, allConfigs.getOrDefault(agent, SocialConfig.empty()), List.of(),

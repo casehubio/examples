@@ -64,7 +64,8 @@ public final class ManorCognitiveSetup {
                               .toList();
 
         var padSummary = computeFormationPadSummary(socialConfig);
-        return new DescriptorView(descriptor.agentId(), axes, profile, goals, padSummary);
+        return new DescriptorView(descriptor.agentId(), axes, profile, goals, padSummary)
+                .withFacets(toPersonalityFacets(socialConfig));
     }
 
 
@@ -76,6 +77,19 @@ public final class ManorCognitiveSetup {
         return CognitiveDerivationEngine.derive(toDescriptorView(descriptor, socialConfig));
     }
 
+
+    /**
+     * The social config's PID-5 facets as neocortex derivation input. The app scores facets 0–100;
+     * neocortex reads 0–1. Facet names are the PID-5 names neocortex uses
+     * ({@link io.casehub.neocortex.cognitive.index.PersonalityFacet} constants).
+     */
+    static List<io.casehub.neocortex.cognitive.index.PersonalityFacet> toPersonalityFacets(SocialConfig config) {
+        if (config == null) {return List.of();}
+        return config.personalityFacets().stream()
+                     .map(f -> new io.casehub.neocortex.cognitive.index.PersonalityFacet(
+                             f.facet(), f.score() / 100.0, f.origin()))
+                     .toList();
+    }
 
     private static io.casehub.neocortex.cognitive.index.FormationPadSummary computeFormationPadSummary(SocialConfig config) {
         if (config == null || config.formationMemories().isEmpty()) {return null;}

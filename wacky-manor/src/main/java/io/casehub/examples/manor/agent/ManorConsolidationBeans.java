@@ -43,7 +43,7 @@ public class ManorConsolidationBeans {
             MindMapStore mindMapStore,
             CaseMemoryStore memoryStore,
             Instance<RelationshipStageConfigProvider> configProvider,
-            Instance<io.casehub.neocortex.cognitive.index.CognitiveDefaultsRegistry> defaultsRegistry,
+            Instance<io.casehub.neocortex.cognitive.index.EffectiveCognitiveDefaults> defaultsRegistry,
             @org.eclipse.microprofile.config.inject.ConfigProperty(
                     name = "casehub.cognition.relationship.interval-ms",
                     defaultValue = "300000") long relationshipIntervalMs) {

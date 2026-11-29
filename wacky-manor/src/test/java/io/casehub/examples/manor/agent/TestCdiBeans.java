@@ -15,7 +15,7 @@ public class TestCdiBeans {
     @Singleton
     @io.quarkus.test.Mock
     public SystemPromptRenderer systemPromptRenderer() {
-        return new CognitiveSystemPromptRenderer(CognitionConfig.all());
+        return new CognitiveSystemPromptRenderer(CognitionConfig.all(), io.casehub.neocortex.cognition.character.CharacterSource.BRIEFED);
     }
 
     @Produces

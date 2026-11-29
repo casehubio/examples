@@ -78,6 +78,10 @@ public final class CharacterCognition {
 
     public String agentId() {return agentId;}
 
+    public List<AgentConstraint> constraints() {return constraints;}
+
+    public CognitiveDefaults cognitiveDefaults() {return cognitiveDefaults;}
+
     public CognitionObservationBuilder cognitiveObservation() { return cognitiveObservation; }
 
     public double computeImportance(ActionType action) {

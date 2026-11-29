@@ -43,6 +43,7 @@ public class ManorCognitivePipelineBuilder {
     private boolean seedGoals = true;
     private boolean seedPeople = true;
     private boolean briefingMode = true;
+    private ProfileCharacterIds characterIds = ProfileCharacterIds.identity();
 
     private ManorCognitivePipelineBuilder(@Nullable MindMapStore mindMapStore,
                                           String tenantId,
@@ -138,6 +139,12 @@ public class ManorCognitivePipelineBuilder {
         return this;
     }
 
+    /** How world ids map to original (descriptor / social-config / biography) ids. */
+    public ManorCognitivePipelineBuilder characterIds(ProfileCharacterIds ids) {
+        this.characterIds = ids != null ? ids : ProfileCharacterIds.identity();
+        return this;
+    }
+
     public ManorCognitivePipelineBuilder briefingMode(boolean enabled) {
         this.briefingMode = enabled;
         return this;
@@ -158,19 +165,18 @@ public class ManorCognitivePipelineBuilder {
         var narrativeOrch = new io.casehub.neocortex.cognition.narrative.NarrativeOrchestrator(
                 new io.casehub.neocortex.cognition.narrative.NarrativeMemory(
                         cbrStore, io.casehub.neocortex.cognition.narrative.NarrativeConfig.defaults()));
-        var memoryHygiene = new io.casehub.agency.social.memory.MemoryHygieneOrchestrator(
+        var memoryHygiene = new io.casehub.neocortex.cognition.memory.MemoryHygieneOrchestratorImpl(
                 cbrStore,
-                new io.casehub.agency.social.memory.CompositeConfidenceScorer(java.util.List.of(
-                        new io.casehub.agency.social.memory.WeightedScorer(
-                                new io.casehub.agency.social.memory.ArousalScorer(), 0.5),
-                        new io.casehub.agency.social.memory.WeightedScorer(
-                                new io.casehub.agency.social.memory.SurpriseScorer(), 0.5))),
+                new io.casehub.neocortex.cognition.memory.CompositeConfidenceScorer(java.util.List.of(
+                        new io.casehub.neocortex.cognition.memory.WeightedScorer(
+                                new io.casehub.neocortex.cognition.memory.ArousalScorer(), 0.5),
+                        new io.casehub.neocortex.cognition.memory.WeightedScorer(
+                                new io.casehub.neocortex.cognition.memory.SurpriseScorer(), 0.5))),
                 new io.casehub.neocortex.memory.cbr.TemporalDecay.HalfLife(java.time.Duration.ofDays(365)),
                 new io.casehub.neocortex.memory.cbr.ScopeDecay.Step(1.0), null,
                 io.casehub.neocortex.cognition.strategy.StrategyLearningConfig.defaults().memoryDomain(),
                 java.util.List.of(io.casehub.neocortex.cognition.strategy.StrategyLearningConfig.defaults().engagementCaseType()),
-                io.casehub.agency.social.memory.RetentionConfig.DEFAULT, 10, 0.7, event -> {});
-        var memoryHygieneAdapter = new io.casehub.agency.social.cognition.MemoryHygieneSpiAdapter(memoryHygiene);
+                () -> io.casehub.neocortex.cognition.memory.RetentionConfig.DEFAULT, 10, 0.7, event -> {});
 
         io.casehub.neocortex.memory.reflection.ReflectionOrchestrator noOpReflection =
                 (agentId, tid, since, maxEntries) -> java.util.List.of();
@@ -215,18 +221,21 @@ public class ManorCognitivePipelineBuilder {
         var defaultsRegistry = new CognitiveDefaultsRegistry();
         var cogBuilder = CognitivePipelineBuilder
                 .create(moodOrch, driveOrch)
+                // The existing profiles are briefed characters: descriptor briefings, voice and soft
+                // constraints are meant to reach the prompts (neocortex defaults to EMERGENT).
+                .characterSource(io.casehub.neocortex.cognition.character.CharacterSource.BRIEFED)
                 .config(effectiveConfig)
                 .userModel(userModelOrch)
                 .mentalModel(mentalModelOrch)
                 .strategy(strategyOrch)
                 .narrative(narrativeOrch)
                 .goals(goals)
-                .memoryHygiene(memoryHygieneAdapter)
+                .memoryHygiene(memoryHygiene)
                 .innerLife(innerLifeOrch)
                 .mindMapStore(mindMapStore)
                 .needTierMappingProvider(new ManorNeedTierMappingProvider())
                 .sessionPipeline(sessionPipeline)
-                .defaultsRegistry(defaultsRegistry);
+                .effectiveDefaults(effectiveDefaultsOver(defaultsRegistry));
 
         if (config != null && config.appraisal().enabled() && sessionPipeline != null) {
             cogBuilder.appraisal(
@@ -246,7 +255,7 @@ public class ManorCognitivePipelineBuilder {
             io.casehub.eidos.api.AgentDescriptor desc = null;
             java.util.List<io.casehub.eidos.api.AgentConstraint> constraints = java.util.List.of();
             if (agentRegistry != null) {
-                desc = agentRegistry.findById(agentId, tenantId).orElse(null);
+                desc = agentRegistry.findById(characterIds.originalId(agentId), tenantId).orElse(null);
                 if (desc != null) {
                     constraints = desc.constraints();
                 }
@@ -292,4 +301,26 @@ public class ManorCognitivePipelineBuilder {
     }
 
 
+
+    /**
+     * Neocortex now reads per-agent defaults through {@link io.casehub.neocortex.cognitive.index.EffectiveCognitiveDefaults};
+     * the app's explicitly registered defaults (one per character, registered in {@link #build()}) are its
+     * explicit layer, and the base view of each agent is the descriptor view those defaults carry.
+     */
+    private static io.casehub.neocortex.cognitive.index.EffectiveCognitiveDefaults effectiveDefaultsOver(
+            CognitiveDefaultsRegistry registry) {
+        var viewSource = new io.casehub.neocortex.cognitive.index.DescriptorViewSource() {
+            @Override
+            public java.util.Optional<io.casehub.neocortex.cognitive.index.DescriptorView> find(String tenant, String agent) {
+                return registry.forAgent(agent).map(io.casehub.neocortex.cognitive.index.CognitiveDefaults::descriptor);
+            }
+
+            @Override
+            public java.util.List<String> agentIds(String tenant) {
+                return java.util.List.copyOf(registry.allAgentIds());
+            }
+        };
+        io.casehub.neocortex.cognitive.index.PersonalityStateSource noState = (tenant, agent, now) -> java.util.Optional.empty();
+        return new io.casehub.neocortex.cognitive.index.EffectiveCognitiveDefaults(registry, viewSource, noState);
+    }
 }

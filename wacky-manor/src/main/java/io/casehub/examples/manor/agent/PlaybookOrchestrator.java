@@ -203,43 +203,31 @@ public class PlaybookOrchestrator {
 
         var socialConfigs = ManorSocialConfigLoader.loadForProfile(profileMode.name());
 
-        var reverseIdMap = new java.util.HashMap<String, String>();
+        var characterIds = ProfileCharacterIds.forProfile(
+                profileMode, java.util.List.copyOf(world.characters().keySet()), agentRegistry, ManorConstants.TENANCY_ID);
+        var reverseIdMap = characterIds.reverse();
+        for (var entry : world.characters().entrySet()) {
+            agentRegistry.findById(entry.getKey(), ManorConstants.TENANCY_ID).ifPresent(desc -> {
+                if (desc.name() != null && !desc.name().isBlank()) {
+                    entry.getValue().setName(desc.name());
+                }
+            });
+        }
         if (profileMode == io.casehub.examples.manor.model.ProfileMode.GENERIC) {
-            var idMap = new java.util.HashMap<String, String>();
-            for (var entry : world.characters().entrySet()) {
-                agentRegistry.findById(entry.getKey(), ManorConstants.TENANCY_ID).ifPresent(desc -> {
-                    if (desc.name() != null && !desc.name().isBlank()) {
-                        String genericId = WorldState.slug(desc.name());
-                        if (!genericId.equals(entry.getKey())) {
-                            idMap.put(entry.getKey(), genericId);
-                            reverseIdMap.put(genericId, entry.getKey());
-                        }
-                        entry.getValue().setName(desc.name());
-                    }
-                });
-            }
+            var idMap = characterIds.renamed();
             world.remapCharacterIds(idMap);
             var remapped = new java.util.HashMap<String, SocialConfig>();
             for (var entry : socialConfigs.entrySet()) {
-                String newKey = idMap.getOrDefault(entry.getKey(), entry.getKey());
-                remapped.put(newKey, entry.getValue().remapIds(idMap));
+                remapped.put(characterIds.worldId(entry.getKey()), entry.getValue().remapIds(idMap));
             }
             socialConfigs = remapped;
             if (activeSet != null) {
                 activeSet = activeSet.stream()
-                    .map(id -> idMap.getOrDefault(id, id))
+                    .map(characterIds::worldId)
                     .collect(java.util.stream.Collectors.toSet());
             }
-            this.idReverseMap = java.util.Map.copyOf(reverseIdMap);
+            this.idReverseMap = characterIds.reverse();
             log.infof("GENERIC ID rewrite: %d characters remapped", idMap.size());
-        } else {
-            for (var entry : world.characters().entrySet()) {
-                agentRegistry.findById(entry.getKey(), ManorConstants.TENANCY_ID).ifPresent(desc -> {
-                    if (desc.name() != null && !desc.name().isBlank()) {
-                        entry.getValue().setName(desc.name());
-                    }
-                });
-            }
         }
 
         for (var entry : world.characters().entrySet()) {
@@ -293,6 +281,7 @@ public class PlaybookOrchestrator {
                 .cognitiveProfile(cogProfile)
                 .situationClassifier(situationClassifier)
                 .socialConfigs(activeSocialConfigs)
+                .characterIds(characterIds)
                 .seedDrives(!cacheRestored)
                 .seedPeople(false)
                 .briefingMode(config.briefingMode())
@@ -304,20 +293,10 @@ public class PlaybookOrchestrator {
         if (!cacheRestored && mmStore != null) {
             new ManorCognitiveSeeder(mmStore).seedPeople(socialConfigs, ManorConstants.TENANCY_ID);
 
-            var biographyRoot = java.nio.file.Path.of("src/main/resources/META-INF/eidos/biographies");
-            if (java.nio.file.Files.isDirectory(biographyRoot)) {
-                var loader = new io.casehub.neocortex.memory.seeding.biography.BiographyLoader();
-                for (var charEntry : activeSocialConfigs.keySet()) {
-                    var charBioDir = biographyRoot.resolve(charEntry);
-                    if (java.nio.file.Files.isDirectory(charBioDir)) {
-                        var bioProfile = loader.loadAll(charBioDir, charEntry, ManorConstants.TENANCY_ID);
-                        biographyImportRunner.run(bioProfile, charEntry, ManorConstants.TENANCY_ID);
-                        log.infof("Biography import: %s — %d personality profiles, %d life events, %d goals",
-                            charEntry, bioProfile.personalityProfiles().size(),
-                            bioProfile.lifeEvents().size(), bioProfile.goals().size());
-                    }
-                }
-            }
+            ManorBiographyImporter.importAll(
+                    activeSocialConfigs.keySet(), characterIds,
+                    new io.casehub.neocortex.memory.seeding.biography.BiographyLoader(),
+                    biographyImportRunner::run, ManorConstants.TENANCY_ID);
         }
 
         if (config.consolidation().enabled() && !cacheRestored) {

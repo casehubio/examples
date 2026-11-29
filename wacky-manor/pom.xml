@@ -22,7 +22,8 @@
     <langchain4j.version>1.14.1</langchain4j.version>
     <quarkus-langchain4j.version>1.9.2</quarkus-langchain4j.version>
     <assertj.version>3.27.3</assertj.version>
-    <surefire.version>3.5.2</surefire.version>
+    <surefire.version>3.5.6</surefire.version>
+    <compiler-plugin.version>3.15.0</compiler-plugin.version>
   </properties>
 
   <dependencyManagement>
@@ -184,6 +185,7 @@
     </dependency>
 
     <!-- CaseHub Neocortex Corpus — ZIP-chain transcript persistence -->
+
     <dependency>
       <groupId>io.casehub</groupId>
       <artifactId>casehub-neocortex-corpus</artifactId>
@@ -219,7 +221,7 @@
     <!-- CaseHub Blocks — ObservationAccumulator for event batching -->
     <dependency>
       <groupId>io.casehub</groupId>
-      <artifactId>casehub-agency</artifactId>
+      <artifactId>casehub-agency-core</artifactId>
       <version>${casehub.version}</version>
     </dependency>
 
@@ -319,6 +321,11 @@
             </goals>
           </execution>
         </executions>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <version>${compiler-plugin.version}</version>
       </plugin>
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
