@@ -152,11 +152,11 @@ public class ManorCognitivePipelineBuilder {
 
     public ManorCognitivePipeline build() {
         var effectiveConfig = cognitionConfig != null ? cognitionConfig : CognitionConfig.all();
-        if (config != null && config.appraisal().enabled()) {
-            effectiveConfig = effectiveConfig.with("appraisal", true).with("salience", true);
-        }
-        if (config != null && config.regulation().enabled()) {
-            effectiveConfig = effectiveConfig.with("regulation", true);
+        if (config != null) {
+            effectiveConfig = effectiveConfig
+                    .with("appraisal", config.appraisal().enabled())
+                    .with("salience", config.appraisal().enabled())
+                    .with("regulation", config.regulation().enabled());
         }
 
         var moodOrch = new io.casehub.neocortex.cognition.mood.MoodOrchestrator(

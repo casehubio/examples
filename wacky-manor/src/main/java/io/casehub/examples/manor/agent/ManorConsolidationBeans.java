@@ -6,6 +6,7 @@ import io.casehub.neocortex.cognition.drive.DriveReinforcementEntry;
 import io.casehub.neocortex.cognition.drive.NeedTierMappingProvider;
 import io.casehub.neocortex.cognition.drive.ReinforcementDirection;
 import io.casehub.neocortex.cognition.drive.RewardAxis;
+import io.casehub.neocortex.cognition.mentalmodel.MentalModelLookup;
 import io.casehub.neocortex.cognition.relationship.RelationshipStageConfigProvider;
 import io.casehub.neocortex.cognition.relationship.RelationshipStagePhase;
 import io.casehub.neocortex.memory.CaseMemoryStore;
@@ -65,6 +66,12 @@ public class ManorConsolidationBeans {
         return new ObservationCompactionPhase(mindMapStore,
                                               config.observation().compactionRecentWindow(),
                                               config.observation().compactionBatchSize());
+    }
+
+    @Produces
+    @Singleton
+    MentalModelLookup mentalModelLookup() {
+        return (agentId, subjectId, tenantId) -> java.util.Optional.empty();
     }
 
 

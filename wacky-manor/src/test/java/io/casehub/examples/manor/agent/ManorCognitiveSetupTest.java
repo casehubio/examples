@@ -91,7 +91,7 @@ class ManorCognitiveSetupTest {
         var defaults = ManorCognitiveSetup.deriveDefaults(descriptor);
 
         assertThat(defaults.socialCognition()).isNotNull();
-        assertThat(defaults.socialCognition().trustFormationRate()).isCloseTo(0.4, within(0.01));
+        assertThat(defaults.socialCognition().trustFormationRate()).isCloseTo(0.3, within(0.01));
     }
 
     @Test

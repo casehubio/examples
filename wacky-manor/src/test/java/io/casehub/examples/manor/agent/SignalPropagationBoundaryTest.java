@@ -239,6 +239,7 @@ class SignalPropagationBoundaryTest {
                 .mindMapStore(store)
                 .needTierMappingProvider(new ManorNeedTierMappingProvider())
                 .build();
+        cognitionCore.tick(AGENT, TENANT, java.util.Set.of());
 
         var cognition = new CharacterCognition(
                 AGENT, null, null, config, List.of(),
@@ -304,7 +305,7 @@ class SignalPropagationBoundaryTest {
         var whatPulls = findSection(sections, "What Pulls at You");
         assertThat(whatPulls).as("'What Pulls at You' must exist").isNotNull();
         var content = ((ObservationSection.TextBlock) whatPulls).content();
-        assertThat(content).contains("controlling-dominance pattern");
+        assertThat(content).contains("attractor-dominance-control");
     }
 
     // ── 12. Disposition axes → CAPS attractors (intermediate → e2e) ───

@@ -24,6 +24,7 @@ import io.casehub.neocortex.cognition.goal.GoalProposalConfig;
 import io.casehub.neocortex.cognition.goal.GoalProposalOrchestrator;
 import io.casehub.neocortex.cognition.narrative.NarrativeOrchestrator;
 import io.casehub.neocortex.cognition.prompt.DrivePromptSection;
+import io.casehub.neocortex.cognition.prompt.DirectiveSection;
 import io.casehub.neocortex.cognition.prompt.EmergentGoalPromptSection;
 import io.casehub.neocortex.cognition.prompt.MentalModelPromptSection;
 import io.casehub.neocortex.cognition.prompt.MoodPromptSection;
@@ -115,13 +116,18 @@ public class CognitiveActivationTest {
         var core = buildCore(CognitionConfig.all());
         core.tick("test-agent", "test-tenant", null, (a, t) -> Set.of("other"));
         var sections = core.promptSections();
-        assertThat(sections).anyMatch(s -> s instanceof MoodPromptSection);
-        assertThat(sections).anyMatch(s -> s instanceof DrivePromptSection);
-        assertThat(sections).anyMatch(s -> s instanceof NarrativePromptSection);
-        assertThat(sections).anyMatch(s -> s instanceof UserModelPromptSection);
-        assertThat(sections).anyMatch(s -> s instanceof MentalModelPromptSection);
-        assertThat(sections).anyMatch(s -> s instanceof StrategyPromptSection);
-        assertThat(sections).anyMatch(s -> s instanceof EmergentGoalPromptSection);
+        assertThat(sections).anyMatch(s -> unwrap(s) instanceof MoodPromptSection);
+        assertThat(sections).anyMatch(s -> unwrap(s) instanceof DrivePromptSection);
+        assertThat(sections).anyMatch(s -> unwrap(s) instanceof NarrativePromptSection);
+        assertThat(sections).anyMatch(s -> unwrap(s) instanceof UserModelPromptSection);
+        assertThat(sections).anyMatch(s -> unwrap(s) instanceof MentalModelPromptSection);
+        assertThat(sections).anyMatch(s -> unwrap(s) instanceof StrategyPromptSection);
+        assertThat(sections).anyMatch(s -> unwrap(s) instanceof EmergentGoalPromptSection);
+    }
+
+    private static io.casehub.neocortex.cognition.prompt.CognitionPromptRenderer unwrap(
+            io.casehub.neocortex.cognition.prompt.CognitionPromptRenderer section) {
+        return section instanceof DirectiveSection ds ? ds.delegate() : section;
     }
 
     @Test void sectionAbsentWhenSubsystemDisabled() {

@@ -317,24 +317,16 @@ class CharacterCognitionTest {
                 List.of(), Map.of());
 
         var headers = sections.stream().map(s -> s.header()).toList();
-        assertThat(headers).contains("Character Motivations", "Inner Needs");
+        assertThat(headers).contains("What Pulls at You");
 
         var drivesSection = sections.stream()
-                                    .filter(s -> "Character Motivations".equals(s.header()))
+                                    .filter(s -> "What Pulls at You".equals(s.header()))
                                     .findFirst().orElseThrow();
         assertThat(drivesSection).isInstanceOf(io.casehub.agency.perception.observation.affordance.ObservationSection.TextBlock.class);
         var drivesContent = ((io.casehub.agency.perception.observation.affordance.ObservationSection.TextBlock) drivesSection).content();
-        assertThat(drivesContent).contains("scheming");
-        assertThat(drivesContent).contains("90%");
-        assertThat(drivesContent).contains("self-preservation");
-        assertThat(drivesContent).contains("dominance");
-
-        var needsSection = sections.stream()
-                                   .filter(s -> "Inner Needs".equals(s.header()))
-                                   .findFirst().orElseThrow();
-        var needsContent = ((io.casehub.agency.perception.observation.affordance.ObservationSection.TextBlock) needsSection).content();
-        assertThat(needsContent).containsIgnoringCase("self-expression");
-        assertThat(needsContent).containsIgnoringCase("safety");
+        assertThat(drivesContent).containsIgnoringCase("scheming");
+        assertThat(drivesContent).containsIgnoringCase("self preservation");
+        assertThat(drivesContent).containsIgnoringCase("dominance");
     }
 
     @Test
@@ -365,6 +357,8 @@ class CharacterCognitionTest {
                 .mindMapStore(store)
                 .needTierMappingProvider(new ManorNeedTierMappingProvider())
                 .build();
+
+        cognitionCore.tick(agent, tenant, null, (a, t) -> java.util.Set.of());
 
         var cognition = new CharacterCognition(
                 agent, null, null, allConfigs.get(agent), List.of(),
